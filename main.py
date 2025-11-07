@@ -4,14 +4,15 @@ from config import TOKEN
 import datetime
 import threading
 import time
+from collections import defaultdict
 
 bot = telebot.TeleBot(TOKEN)
 
 
 # Словарь для хранения напоминаний
-reminders = {}
+reminders = defaultdict(list)
 # Счетчик для ID напоминаний
-reminder_id_counter = 1
+reminder_counter = 0
 
 
 @bot.message_handler(commands=['start'])

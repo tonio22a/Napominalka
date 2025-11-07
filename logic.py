@@ -25,3 +25,47 @@ def checkrem():
                     user_reminders.remove(reminder)
         time.sleep(1)
 
+@bot.message_handler(func=lambda message: True)
+def handle_message(msg):
+    try:
+        text = msg.text.lower()
+        if 'минут' in text:
+            num = int(''.join(filter(str.isdigit, text)))
+            delay = datetime.timedelta(minutes=num)
+            reminder_text = text.split('минут')[-1].strip()
+
+        elif 'час' in text:
+            num = int(''.join(filter(str.isdigit, text)))
+            delay = datetime.timedelta(hours=num)
+            reminder_text = text.split('час')[-1].strip()
+            
+        elif 'день' in text:
+            num = int(''.join(filter(str.isdigit, text)))
+            delay = datetime.timedelta(days=num)
+            reminder_text = text.split('день')[-1].strip()
+            
+        else:
+            bot.send_message(msg.chat.id, "❌ Укажите время: '30 минут текст' или '2 часа текст'")
+            return
+        
+        now = datetime.datetime.now()
+        target_time = now + delay
+        if msg.chat.id not in reminders:
+            reminders[msg.chat.id] = []
+
+        # Форматируем время для ответа
+        time_str = target_time.strftime("%H:%M:%S")
+
+        bot.send_message(msg.chat.id, 
+            f"✅ Напоминание установлено!\n"
+            f"📋: {reminder_text}\n"
+            f"⏰: {time_str}")
+            
+
+    except Exception as e:
+            bot.send_message(msg.chat.id, "❌ Ошибка. Пример: '30 минут позвонить маме'")
+
+threading.Thread(target=checkrem, daemon=True).start()
+
+print("Бот запущен!")
+bot.infinity_polling()
